@@ -35,8 +35,14 @@ jobs:
 
       - name: 提交到仓库
         run: |
+          set -euo pipefail
           git config user.name 'tvbox-sync'
           git config user.email 'actions@users.noreply.github.com'
           git add tvbox-lite.json tvbox-full.json
-          git diff --cached --quiet || git commit -m '更新在线点播源配置'
+          if git diff --cached --quiet; then
+            echo '内容无变化，跳过提交'
+            exit 0
+          fi
+          git commit -m '更新在线点播源配置'
+          git pull --rebase origin main
           git push
